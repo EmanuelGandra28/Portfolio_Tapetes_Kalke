@@ -29,3 +29,9 @@ describe('catalogo.exemplo.json', () => {
     }
   });
 });
+
+describe('mensagem do pedido (#7)', () => {
+  it('tem início e fim configuráveis, com o texto padrão atual', () => {
+    expect(config.mensagemPedido).toEqual({ inicio: 'Olá! Gostaria de encomendar:', fim: 'Pode me ajudar?' });
+  });
+});

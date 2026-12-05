@@ -25,7 +25,7 @@ const itensMenu = [
       {itensMenu.map(([rotulo, href]) => <a href={href}>{rotulo}</a>)}
     </nav>
     <div class="nav-acoes">
-      <Pedido client:load produtos={produtos} whatsapp={config.whatsapp} catalogoUrl={caminho('/#catalogo')} />
+      <Pedido client:load produtos={produtos} whatsapp={config.whatsapp} textos={config.mensagemPedido} catalogoUrl={caminho("/#catalogo")} />
       <details class="nav-menu">
         <summary aria-label="Abrir menu">☰</summary>
         <nav aria-label="Menu do celular">

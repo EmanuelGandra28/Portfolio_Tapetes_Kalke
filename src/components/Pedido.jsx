@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCarrinho } from './useCarrinho.js';
 import { resumir } from '../lib/carrinho.js';
 import { formatarPreco } from '../lib/catalogo.js';
@@ -6,26 +6,56 @@ import { linkWhatsapp, montarMensagemPedido } from '../lib/whatsapp.js';
 import './pedido.css';
 
 // Botão "Meu pedido" no menu + painel lateral com a lista e o envio para o WhatsApp.
-export default function Pedido({ produtos, whatsapp, catalogoUrl }) {
+const FOCAVEIS = 'a[href], button:not([disabled]), summary, input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+export default function Pedido({ produtos, whatsapp, textos, catalogoUrl }) {
   const { itens, carrinho } = useCarrinho();
   const [aberto, setAberto] = useState(false);
+  const botaoRef = useRef(null);
+  const painelRef = useRef(null);
+
+  // Itens guardados no navegador que não estão mais à venda no site são descartados.
+  useEffect(() => {
+    if (carrinho && Array.isArray(produtos)) carrinho.podar(produtos.map((p) => p.id));
+  }, [carrinho, produtos]);
+
+  // Ao abrir: foco no painel (botão Fechar). Ao fechar: o foco volta para "Meu pedido".
+  const fechar = () => {
+    setAberto(false);
+    requestAnimationFrame(() => botaoRef.current?.focus());
+  };
+  useEffect(() => {
+    if (aberto) painelRef.current?.querySelector('.pedido-fechar')?.focus();
+  }, [aberto]);
+
+  // Tab e Shift+Tab ficam dentro do painel enquanto ele está aberto.
+  const prenderFoco = (e) => {
+    if (e.key !== 'Tab' || !painelRef.current) return;
+    const lista = [...painelRef.current.querySelectorAll(FOCAVEIS)];
+    if (!lista.length) return;
+    const primeiro = lista[0];
+    const ultimo = lista[lista.length - 1];
+    if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+  };
   const resumo = resumir(itens, produtos);
   const quantidade = resumo.linhas.reduce((s, l) => s + l.quantidade, 0);
 
   useEffect(() => {
     if (!aberto) return undefined;
-    const fechar = (e) => e.key === 'Escape' && setAberto(false);
-    document.addEventListener('keydown', fechar);
-    return () => document.removeEventListener('keydown', fechar);
+    const tecla = (e) => { if (e.key === 'Escape') fechar(); };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
   }, [aberto]);
 
   const mensagem = montarMensagemPedido(
     resumo.linhas.map((l) => ({ nome: l.produto.nome, tamanho: l.produto.tamanho, quantidade: l.quantidade })),
+    textos,
   );
 
   return (
     <>
-      <button type="button" className="pedido-botao" onClick={() => setAberto(true)} aria-haspopup="dialog">
+      <button type="button" ref={botaoRef} className="pedido-botao" onClick={() => setAberto(true)} aria-haspopup="dialog" aria-expanded={aberto}>
         Meu pedido
         {quantidade > 0 && (
           <span className="pedido-contador" aria-label={`${quantidade} itens`}>
@@ -34,11 +64,11 @@ export default function Pedido({ produtos, whatsapp, catalogoUrl }) {
         )}
       </button>
       {aberto && (
-        <div className="pedido-fundo" onClick={() => setAberto(false)}>
-          <aside className="pedido-painel" role="dialog" aria-modal="true" aria-label="Meu pedido" onClick={(e) => e.stopPropagation()}>
+        <div className="pedido-fundo" onClick={fechar}>
+          <aside ref={painelRef} className="pedido-painel" role="dialog" aria-modal="true" aria-label="Meu pedido" onClick={(e) => e.stopPropagation()} onKeyDown={prenderFoco}>
             <header>
               <h2>Meu pedido</h2>
-              <button type="button" className="pedido-fechar" onClick={() => setAberto(false)} aria-label="Fechar">
+              <button type="button" className="pedido-fechar" onClick={fechar} aria-label="Fechar">
                 ×
               </button>
             </header>

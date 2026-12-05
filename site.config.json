@@ -13,6 +13,10 @@
     "lng": null
   },
   "horario": null,
+  "mensagemPedido": {
+    "inicio": "Olá! Gostaria de encomendar:",
+    "fim": "Pode me ajudar?"
+  },
   "instagram": null,
   "urlSite": "https://emanuelgandra28.github.io",
   "base": "/Portfolio_Tapetes_Kalke"

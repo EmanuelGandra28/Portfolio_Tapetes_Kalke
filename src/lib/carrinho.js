@@ -46,6 +46,15 @@ export function criarCarrinho(storage = storagePadrao()) {
       itens = quantidade > 0 ? itens.map((i) => (i.id === id ? { ...i, quantidade } : i)) : itens.filter((i) => i.id !== id);
       mudou();
     },
+    // Tira do pedido o que não está mais à venda no site (produto removido ou que virou só galeria).
+    podar(idsValidos) {
+      const validos = new Set(idsValidos);
+      const restantes = itens.filter((i) => validos.has(i.id));
+      if (restantes.length !== itens.length) {
+        itens = restantes;
+        mudou();
+      }
+    },
     remover(id) {
       itens = itens.filter((i) => i.id !== id);
       mudou();

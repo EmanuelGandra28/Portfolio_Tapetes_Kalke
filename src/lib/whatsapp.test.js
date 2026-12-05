@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { linkWhatsapp, montarMensagemPedido, montarMensagemCriar } from './whatsapp.js';
+import { LIMITE_LINK, linkWhatsapp, montarMensagemPedido, montarMensagemCriar, tamanhoCodificado, textosPedido } from './whatsapp.js';
 
 describe('montarMensagemPedido', () => {
   const texto = montarMensagemPedido([
@@ -50,5 +50,25 @@ describe('montarMensagemCriar', () => {
     expect(t).toContain('• Quantidade: 2');
     expect(t).not.toContain('Cores');
     expect(t).not.toContain('Observações');
+  });
+});
+
+describe('limite do link e texto configurável (#4 e #7)', () => {
+  it('conta o limite depois de codificar o texto para o link', () => {
+    // nomes cheios de acento: em texto puro caberiam, mas codificados passariam de 1500
+    const acentuados = Array.from({ length: 30 }, (_, i) => ({ nome: `Coração de Algodão Ação ${i}`, tamanho: '60 × 40 cm', quantidade: 1 }));
+    const t = montarMensagemPedido(acentuados);
+    expect(tamanhoCodificado(t)).toBeLessThanOrEqual(LIMITE_LINK);
+    expect(t).toMatch(/… e mais \d+ item\(ns\)/);
+    const url = linkWhatsapp('5527998042658', t);
+    expect(url.split('?text=')[1].length).toBeLessThanOrEqual(LIMITE_LINK);
+  });
+  it('usa o início e o fim definidos no site.config.json', () => {
+    const t = montarMensagemPedido([{ nome: 'Tulipas', tamanho: '', quantidade: 1 }], { inicio: 'Oi, Kalke! Quero estes:', fim: 'Obrigada!' });
+    expect(t).toBe('Oi, Kalke! Quero estes:\n• 1× Tulipas\nObrigada!');
+  });
+  it('campo vazio ou ausente usa o texto padrão', () => {
+    expect(textosPedido({ inicio: '  ', fim: undefined })).toEqual({ inicio: 'Olá! Gostaria de encomendar:', fim: 'Pode me ajudar?' });
+    expect(textosPedido(undefined).fim).toBe('Pode me ajudar?');
   });
 });

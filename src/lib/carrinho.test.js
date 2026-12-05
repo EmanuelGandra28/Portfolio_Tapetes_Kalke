@@ -59,3 +59,28 @@ describe('resumir', () => {
     expect(r.total).toBe(100);
   });
 });
+
+describe('podar (#6)', () => {
+  it('descarta do pedido guardado os itens que o catálogo não tem mais e grava de novo', () => {
+    const s = memoria();
+    const c = criarCarrinho(s);
+    c.adicionar('a'); c.adicionar('velho'); c.adicionar('b');
+    c.podar(['a', 'b']);
+    expect(c.itens().map((i) => i.id)).toEqual(['a', 'b']);
+    expect(criarCarrinho(s).itens().map((i) => i.id)).toEqual(['a', 'b']);
+  });
+  it('não avisa os assinantes quando nada muda', () => {
+    const c = criarCarrinho(memoria());
+    c.adicionar('a');
+    let avisos = 0;
+    c.assinar(() => { avisos += 1; });
+    c.podar(['a']);
+    expect(avisos).toBe(0);
+  });
+  it('catálogo sem nenhum item à venda esvazia o pedido', () => {
+    const c = criarCarrinho(memoria());
+    c.adicionar('a');
+    c.podar([]);
+    expect(c.itens()).toEqual([]);
+  });
+});
