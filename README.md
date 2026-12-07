@@ -2,7 +2,7 @@
 
 Site estático (Astro + React) com catálogo, pedido por WhatsApp, "Permita-se Criar" e rotas.
 Os tapetes e as fotos vêm do Sistema Tapetes Kalke: a cada publicação o build lê
-`GET {API_URL}/api/v1/publico/catalogo` e baixa as fotos de `GET {API_URL}/api/v1/imagens/{id}`.
+`GET {API_URL}/api/v1/publico/catalogo` e baixa as fotos de `GET {API_URL}/api/v1/publico/fotos/{id}` (o `id` de cada foto no catálogo é um token público; a API entrega a foto já com a marca d'água "Tapetes Kalke", sem alterar a original guardada no sistema). O rodapé traz o aviso de direitos: designs e fotos protegidos, proibida a cópia ou reprodução sem autorização.
 
 ## Como atualizar o site
 - **Automático:** o workflow `Publicar site` roda a cada 6 horas.

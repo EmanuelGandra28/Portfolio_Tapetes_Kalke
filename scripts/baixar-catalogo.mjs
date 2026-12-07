@@ -1,4 +1,5 @@
-// Roda antes do build: baixa o catálogo e as fotos do sistema.
+// Roda antes do build: baixa o catálogo e as fotos do sistema (já com a marca d'água "Tapetes Kalke",
+// aplicada pela API na rota pública /api/v1/publico/fotos; a foto original guardada no sistema não muda).
 // Sem API_URL (desenvolvimento), o site usa o catálogo de exemplo. Com API_URL e qualquer falha, sai com
 // erro (código 1): o workflow falha e o site anterior continua no ar.
 import { rm, mkdir } from 'node:fs/promises';
@@ -37,7 +38,7 @@ try {
   let total = 0;
   for (const produto of catalogo.produtos) {
     for (const foto of produto.fotos) {
-      const img = await buscarComRetentativa(`${base}/api/v1/imagens/${foto.id}`, { tentativas: 4, espera: 5000 });
+      const img = await buscarComRetentativa(`${base}/api/v1/publico/fotos/${foto.id}`, { tentativas: 4, espera: 5000 });
       if (!img.ok) throw new Error(`A foto ${foto.id} respondeu ${img.status}`);
       await reduzirFoto(Buffer.from(await img.arrayBuffer()), foto.id, pastaFotos);
       total++;

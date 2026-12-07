@@ -93,6 +93,7 @@
 .rota { border: 1px solid var(--accent); color: #fff; background: transparent; border-radius: 6px; padding: 8px 14px; font: 600 .85rem var(--sans); text-decoration: none; cursor: pointer; }
 .rota:hover { background: rgba(200,162,74,.18); }
 .rodape-fim { border-top: 1px solid #2c6b55; text-align: center; padding: 16px; font-size: .85rem; }
+.rodape-direitos { display: inline-block; margin-top: 4px; font-size: .78rem; opacity: .85; }
 @media (max-width: 860px) { .rodape-grade { grid-template-columns: 1fr; } }
 
 /* Página de cada tapete e Permita-se Criar */
