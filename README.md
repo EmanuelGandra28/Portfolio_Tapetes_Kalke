@@ -36,3 +36,7 @@ npm run dev      # usa o catálogo de exemplo (src/data/catalogo.exemplo.json)
 npm test
 npm run build
 ```
+
+## Direitos
+
+Todos os direitos reservados à Tapetes Kalke (ver `LICENSE`). O repositório é público só para a publicação gratuita no GitHub Pages; isso não autoriza copiar o código, os textos, as fotos ou os designs.
